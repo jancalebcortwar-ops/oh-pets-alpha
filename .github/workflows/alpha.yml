@@ -52,6 +52,25 @@ jobs:
           npx cap add android
           sed -i 's/android:configChanges=/android:screenOrientation="landscape" android:configChanges=/' android/app/src/main/AndroidManifest.xml
           npx cap sync android
+      - name: Install original Oh Pets launcher icon
+        run: |
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/jancalebcortwar-ops/oh-pets-alpha/main/ohpets-icon.png -o /tmp/ohpets-icon.png
+          python -m pip install Pillow
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          logo = Image.open('/tmp/ohpets-icon.png').convert('RGBA')
+          res = Path('android/app/src/main/res')
+          for density, size in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
+              folder = res / ('mipmap-' + density)
+              folder.mkdir(exist_ok=True)
+              icon = logo.resize((size,size), Image.Resampling.LANCZOS)
+              for name in ['ic_launcher','ic_launcher_round']:
+                  icon.save(folder / (name + '.png'))
+          for folder in res.glob('mipmap-anydpi*'):
+              for name in ['ic_launcher.xml','ic_launcher_round.xml']:
+                  (folder / name).unlink(missing_ok=True)
+          PY
       - run: |
           cd android
           chmod +x gradlew
