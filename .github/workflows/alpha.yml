@@ -48,7 +48,7 @@ jobs:
       - run: npm run build -- --base=./
       - run: npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
       - run: |
-          npx cap init "Oh! Pets Alpha" com.ohpets.alpha --web-dir dist
+          printf '%s\n' '{"appId":"com.ohpets.alpha","appName":"Oh! Pets Alpha","webDir":"dist"}' > capacitor.config.json
           npx cap add android
           sed -i 's/android:configChanges=/android:screenOrientation="landscape" android:configChanges=/' android/app/src/main/AndroidManifest.xml
           npx cap sync android
